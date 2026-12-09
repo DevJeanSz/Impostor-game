@@ -138,6 +138,15 @@ export function TermoGame({ onBack }: TermoGameProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        if (showHelp) {
+          setShowHelp(false);
+        } else {
+          onBack();
+        }
+        return;
+      }
       const key = e.key.toUpperCase();
       if (key === 'BACKSPACE' || key === 'ENTER' || /^[A-Z]$/.test(key)) {
         handleKeyPress(key);
@@ -145,7 +154,7 @@ export function TermoGame({ onBack }: TermoGameProps) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentGuess, gameState, revealingRow]);
+  }, [currentGuess, gameState, revealingRow, showHelp, onBack]);
 
   const getKeyStatus = (key: string): LetterStatus => {
     let status: LetterStatus = 'empty';
@@ -163,7 +172,8 @@ export function TermoGame({ onBack }: TermoGameProps) {
   };
 
   return (
-    <div className="h-full flex flex-col relative bg-[#020617] text-white max-w-md mx-auto shadow-2xl font-sans selection:bg-cyan-500/30 overflow-hidden">
+    <div className="h-dvh w-full flex flex-col md:items-center md:justify-center md:p-6 bg-[#060913] bg-ambient-grid">
+      <div className="h-full w-full flex flex-col relative bg-[#070b18]/95 text-white md:max-w-lg md:h-[min(860px,calc(100dvh-3rem))] md:backdrop-blur-2xl md:rounded-3xl md:border md:border-white/[0.09] md:shadow-[0_28px_90px_rgba(0,0,0,0.7)] md:ring-1 md:ring-inset md:ring-white/[0.06] font-sans selection:bg-cyan-500/30 overflow-hidden">
       {/* Dynamic Background Effect */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,#1e1b4b,transparent)] pointer-events-none" />
       
@@ -174,7 +184,7 @@ export function TermoGame({ onBack }: TermoGameProps) {
         </button>
         
         <div className="flex flex-col items-center">
-          <h1 className="text-2xl font-black tracking-[0.3em] bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-500">
+          <h1 className="font-display text-2xl font-black tracking-[0.28em] bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-400">
             CATA LETRAS
           </h1>
           <div className="h-1 w-12 bg-cyan-500 rounded-full mt-1 shadow-[0_0_10px_#06b6d4]" />
@@ -230,7 +240,10 @@ export function TermoGame({ onBack }: TermoGameProps) {
       </div>
 
       {/* Keyboard */}
-      <div className="p-4 pb-8 bg-black/40 backdrop-blur-2xl border-t border-white/5 z-10">
+      <div className="p-4 pb-6 bg-black/40 backdrop-blur-2xl border-t border-white/5 z-10">
+        <p className="hidden md:block text-[11px] text-slate-500 text-center pb-2">
+          Você pode digitar diretamente no teclado físico
+        </p>
         <div className="flex flex-col gap-2.5 max-w-md mx-auto">
           {KEYBOARD_ROWS.map((row, i) => (
             <div key={i} className="flex justify-center gap-1.5">
@@ -359,6 +372,7 @@ export function TermoGame({ onBack }: TermoGameProps) {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

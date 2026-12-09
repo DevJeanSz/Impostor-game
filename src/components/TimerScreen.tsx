@@ -67,14 +67,27 @@ export function TimerScreen({ onFinish, startingPlayer }: TimerScreenProps) {
 
   const progress = (timeLeft / 120) * 100;
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        toggleTimer();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-center">
-      <div className="w-full flex flex-col items-center space-y-8 overflow-y-auto max-h-full py-4">
-        <div className="text-center space-y-2 shrink-0">
-          <h2 className="text-3xl font-bold text-white">Debate</h2>
-          <div className="bg-slate-800/50 px-4 py-2 rounded-lg border border-slate-700/50">
-            <p className="text-slate-400 text-sm uppercase tracking-wider mb-1">Quem começa as dicas</p>
-            <p className="text-xl font-bold text-indigo-400">{startingPlayer}</p>
+    <div className="flex flex-col min-h-full w-full max-w-md md:max-w-xl mx-auto p-4 sm:p-6 justify-center">
+      <div className="w-full flex flex-col items-center space-y-6 sm:space-y-8 py-4">
+        <div className="text-center space-y-3 shrink-0">
+          <h2 className="font-display text-3xl sm:text-4xl font-black text-white">Debate</h2>
+          <div className="glass-panel px-5 py-2.5 rounded-2xl">
+            <p className="text-slate-400 text-xs uppercase tracking-widest mb-1">Quem começa as dicas</p>
+            <p className="font-display text-xl font-bold text-indigo-300">{startingPlayer}</p>
           </div>
         </div>
 
@@ -97,7 +110,7 @@ export function TimerScreen({ onFinish, startingPlayer }: TimerScreenProps) {
               stroke="currentColor"
               strokeWidth="8"
               fill="transparent"
-              strokeDasharray={2 * Math.PI * (window.innerWidth < 640 ? 100 : 120)} // Approx radius
+              strokeDasharray={100}
               pathLength={100}
               strokeDashoffset={100 - progress}
               className={cn(

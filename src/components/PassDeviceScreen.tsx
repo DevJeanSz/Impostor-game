@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -33,6 +33,35 @@ export function PassDeviceScreen({
     setIsHolding(false);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        setIsHolding(true);
+        setHasRevealed(true);
+      } else if (e.key === 'Enter' && hasRevealed && !isHolding) {
+        e.preventDefault();
+        onNext();
+      }
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        setIsHolding(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [hasRevealed, isHolding, onNext]);
+
   return (
     <div className="flex flex-col h-full w-full items-center justify-center p-6 select-none">
       <div className="w-full max-w-md flex flex-col items-center space-y-8">
@@ -40,7 +69,7 @@ export function PassDeviceScreen({
           <span className="inline-block px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-mono uppercase tracking-widest border border-slate-700">
             Jogador {playerIndex + 1} de {totalPlayers}
           </span>
-          <h2 className="text-3xl font-bold text-white truncate max-w-full drop-shadow-md">
+          <h2 className="font-display text-3xl sm:text-4xl font-black text-white truncate max-w-full drop-shadow-md">
             {currentPlayer}
           </h2>
         </div>
@@ -56,10 +85,10 @@ export function PassDeviceScreen({
               onPointerLeave={stopHolding}
               onContextMenu={(e) => e.preventDefault()}
               className={cn(
-                "w-full aspect-[3/4] rounded-3xl border-2 flex flex-col items-center justify-center gap-4 p-6 text-center shadow-2xl transition-all duration-200 cursor-pointer touch-none",
+                "w-full aspect-[3/4] max-h-[420px] rounded-3xl border-2 flex flex-col items-center justify-center gap-4 p-6 text-center shadow-2xl transition-all duration-200 cursor-pointer touch-none relative overflow-hidden",
                 isHolding
-                  ? (isImpostor ? "bg-red-950/90 border-red-500" : "bg-indigo-950/90 border-indigo-500")
-                  : "bg-slate-800 border-slate-600 hover:border-slate-500"
+                  ? (isImpostor ? "bg-gradient-to-br from-red-950/95 to-slate-950 border-red-500" : "bg-gradient-to-br from-indigo-950/95 to-slate-950 border-indigo-500")
+                  : "bg-gradient-to-b from-slate-800/90 to-slate-900 border-white/15 hover:border-indigo-400/40"
               )}
             >
               <AnimatePresence mode="wait">
@@ -150,6 +179,10 @@ export function PassDeviceScreen({
               )}
             </AnimatePresence>
           </div>
+
+          <p className="hidden md:block text-xs text-slate-500 text-center">
+            No computador, você também pode segurar <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">Espaço</kbd> para revelar e apertar <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">Enter</kbd> para avançar.
+          </p>
         </div>
       </div>
     </div>

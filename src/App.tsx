@@ -5,19 +5,60 @@ import { WhoIsMostLikelyGame } from './games/WhoIsMostLikelyGame';
 import { CharadesGame } from './games/CharadesGame';
 import { TermoGame } from './games/TermoGame';
 import { WhoAmIGame } from './games/WhoAmIGame';
+import { sanitizeRoomCode } from './services/roomService';
 
 import { AnimatePresence, motion } from 'motion/react';
 
+const VALID_GAMES = ['impostor', 'most-likely', 'charades', 'termo', 'who-am-i'] as const;
+type GameId = (typeof VALID_GAMES)[number];
+
+function getGameFromUrl(): GameId | null {
+  const params = new URLSearchParams(window.location.search);
+  const gameParam = params.get('game');
+  if (gameParam && (VALID_GAMES as readonly string[]).includes(gameParam)) {
+    return gameParam as GameId;
+  }
+  return null;
+}
+
+function getRoomFromUrl(): string {
+  const params = new URLSearchParams(window.location.search);
+  return sanitizeRoomCode(params.get('room') || '');
+}
+
 function App() {
-  const [currentGame, setCurrentGame] = useState<string | null>(null);
+  const [currentGame, setCurrentGame] = useState<GameId | null>(() => getGameFromUrl());
+  const [initialRoomCode, setInitialRoomCode] = useState<string>(() => getRoomFromUrl());
+
+  const selectGame = React.useCallback((gameId: string | null) => {
+    const nextGame =
+      gameId && (VALID_GAMES as readonly string[]).includes(gameId)
+        ? (gameId as GameId)
+        : null;
+
+    setCurrentGame(nextGame);
+    if (!nextGame) {
+      setInitialRoomCode('');
+    }
+
+    const url = nextGame
+      ? `${window.location.pathname}?game=${nextGame}`
+      : window.location.pathname;
+    window.history.pushState({ game: nextGame }, '', url);
+  }, []);
 
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const gameParam = params.get('game');
+    const handlePopState = () => {
+      setCurrentGame(getGameFromUrl());
+      setInitialRoomCode(getRoomFromUrl());
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 overflow-hidden selection:bg-indigo-500/30">
+    <div className="min-h-dvh bg-slate-950 text-slate-50 overflow-x-hidden selection:bg-indigo-500/30">
       <AnimatePresence mode="wait">
         {!currentGame ? (
           <motion.div
@@ -25,9 +66,9 @@ function App() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <HomeScreen onSelectGame={setCurrentGame} />
+            <HomeScreen onSelectGame={selectGame} />
           </motion.div>
         ) : currentGame === 'impostor' ? (
           <motion.div
@@ -35,9 +76,12 @@ function App() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <ImpostorGame onBack={() => setCurrentGame(null)} />
+            <ImpostorGame
+              onBack={() => selectGame(null)}
+              initialRoomCode={initialRoomCode}
+            />
           </motion.div>
         ) : currentGame === 'most-likely' ? (
           <motion.div
@@ -45,9 +89,9 @@ function App() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <WhoIsMostLikelyGame onBack={() => setCurrentGame(null)} />
+            <WhoIsMostLikelyGame onBack={() => selectGame(null)} />
           </motion.div>
         ) : currentGame === 'charades' ? (
           <motion.div
@@ -55,9 +99,9 @@ function App() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <CharadesGame onBack={() => setCurrentGame(null)} />
+            <CharadesGame onBack={() => selectGame(null)} />
           </motion.div>
         ) : currentGame === 'termo' ? (
           <motion.div
@@ -65,9 +109,9 @@ function App() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <TermoGame onBack={() => setCurrentGame(null)} />
+            <TermoGame onBack={() => selectGame(null)} />
           </motion.div>
         ) : currentGame === 'who-am-i' ? (
           <motion.div
@@ -75,9 +119,12 @@ function App() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="h-screen"
+            className="h-dvh"
           >
-            <WhoAmIGame onBack={() => setCurrentGame(null)} />
+            <WhoAmIGame
+              onBack={() => selectGame(null)}
+              initialRoomCode={initialRoomCode}
+            />
           </motion.div>
         ) : null}
       </AnimatePresence>

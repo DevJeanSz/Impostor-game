@@ -39,8 +39,8 @@ export function RevealScreen({ impostorNames, secretWord, onPlayAgain }: RevealS
   }, []);
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-center">
-      <div className="w-full flex flex-col items-center space-y-8 overflow-y-auto max-h-full py-4 text-center">
+    <div className="flex flex-col min-h-full w-full max-w-md md:max-w-lg mx-auto p-4 sm:p-6 justify-center">
+      <div className="w-full flex flex-col items-center space-y-8 py-4 text-center">
         <div className="space-y-2 shrink-0">
           <h2 className="text-sm font-medium text-slate-400 uppercase tracking-widest">
             {impostorNames.length > 1 ? 'Os Impostores eram' : 'O Impostor era'}
@@ -57,15 +57,15 @@ export function RevealScreen({ impostorNames, secretWord, onPlayAgain }: RevealS
             </div>
             <div className="space-y-2">
               {impostorNames.map((name, index) => (
-                <h1 key={index} className="text-4xl font-bold text-white break-words">{name}</h1>
+                <h1 key={index} className="font-display text-4xl sm:text-5xl font-black text-white break-words">{name}</h1>
               ))}
             </div>
           </motion.div>
         </div>
 
-        <div className="p-6 bg-slate-800/50 rounded-2xl border border-slate-700 w-full shrink-0">
-          <p className="text-sm text-slate-400 mb-2 uppercase tracking-wider">A Palavra Secreta</p>
-          <p className="text-3xl font-bold text-indigo-400 break-words">{secretWord}</p>
+        <div className="p-6 glass-panel rounded-3xl w-full shrink-0">
+          <p className="text-xs text-slate-400 mb-2 uppercase tracking-widest font-bold">A Palavra Secreta</p>
+          <p className="font-display text-3xl font-black text-indigo-300 break-words">{secretWord}</p>
         </div>
 
         <div className="w-full pt-4 shrink-0">
