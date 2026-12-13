@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Lightbulb } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface PassDeviceScreenProps {
   currentPlayer: string;
   isImpostor: boolean;
   secretWord: string;
+  hint?: string;
   onNext: () => void;
   playerIndex: number;
   totalPlayers: number;
@@ -16,6 +17,7 @@ export function PassDeviceScreen({
   currentPlayer,
   isImpostor,
   secretWord,
+  hint,
   onNext,
   playerIndex,
   totalPlayers,
@@ -149,6 +151,16 @@ export function PassDeviceScreen({
                           {isImpostor ? "???" : secretWord}
                         </p>
                       </div>
+
+                      {isImpostor && hint && (
+                        <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                          <Lightbulb size={16} className="text-amber-400 shrink-0" />
+                          <p className="text-xs text-amber-200 font-medium">
+                            Dica: a palavra secreta é da categoria{' '}
+                            <span className="font-black text-amber-300">{hint}</span>
+                          </p>
+                        </div>
+                      )}
 
                       {isImpostor && (
                         <p className="text-xs text-red-300/80 font-medium">

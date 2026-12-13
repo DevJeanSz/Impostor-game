@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   Globe,
+  Lightbulb,
   Minus,
   Plus,
   RotateCcw,
@@ -585,6 +586,15 @@ export function ImpostorGame({ onBack, initialRoomCode = '' }: ImpostorGameProps
                             VOCÊ É O IMPOSTOR
                           </span>
                           <div className="font-display text-4xl font-black text-red-400">???</div>
+                          <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                            <Lightbulb size={16} className="text-amber-400 shrink-0" />
+                            <p className="text-xs text-amber-200 font-medium">
+                              Dica: a palavra secreta é da categoria{' '}
+                              <span className="font-black text-amber-300">
+                                {room.impostorRound.categoryName}
+                              </span>
+                            </p>
+                          </div>
                           <p className="text-xs text-red-200/80">
                             Ouça as dicas, finja que sabe e descubra a palavra!
                           </p>
@@ -766,6 +776,7 @@ export function ImpostorGame({ onBack, initialRoomCode = '' }: ImpostorGameProps
                 currentPlayer={players[currentPlayerIndex]}
                 isImpostor={impostorIndices.includes(currentPlayerIndex)}
                 secretWord={secretWord}
+                hint={categoryName}
                 onNext={handleNextPlayer}
                 playerIndex={currentPlayerIndex}
                 totalPlayers={players.length}
